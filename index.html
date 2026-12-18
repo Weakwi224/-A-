@@ -9,10 +9,364 @@
     <meta property="og:description" content="기본 점수, 가산점, 합격 기준 점수를 입력하여 총점과 합격 판정을 확인하는 계산기입니다." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <style id="standalone-style">
+      *, *::before, *::after { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, -apple-system, sans-serif;
+        background-color: #f8fafc;
+        color: #0f172a;
+        -webkit-font-smoothing: antialiased;
+        line-height: 1.5;
+      }
+      .sa-page { min-height: 100vh; display: flex; flex-direction: column; }
+      .sa-header { background: #ffffff; border-bottom: 1px solid #e2e8f0; }
+      .sa-header-inner {
+        max-width: 64rem;
+        margin: 0 auto;
+        padding: 1rem 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+      .sa-title {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        color: #0f172a;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .sa-creator {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #475569;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .sa-main {
+        flex: 1;
+        width: 100%;
+        max-width: 64rem;
+        margin: 0 auto;
+        padding: 3rem 2rem;
+      }
+      .sa-grid {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 2rem;
+        align-items: start;
+      }
+      .sa-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.75rem;
+        padding: 2rem;
+      }
+      .sa-col-left { grid-column: span 5 / span 5; }
+      .sa-col-right { grid-column: span 7 / span 7; }
+      .sa-h2 { margin: 0; font-size: 1rem; font-weight: 600; color: #0f172a; }
+      .sa-desc { margin: 0.25rem 0 0; font-size: 0.875rem; color: #64748b; }
+      .sa-form { margin-top: 1.5rem; display: flex; flex-direction: column; gap: 1.25rem; }
+      .sa-label { display: block; font-size: 0.875rem; font-weight: 500; color: #334155; margin-bottom: 0.375rem; }
+      .sa-input {
+        width: 100%;
+        height: 2.75rem;
+        padding: 0 0.875rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 0.5rem;
+        background: #ffffff;
+        color: #0f172a;
+        font-size: 0.9375rem;
+        font-variant-numeric: tabular-nums;
+      }
+      .sa-input:focus {
+        outline: 2px solid #0284c7;
+        outline-offset: 0;
+        border-color: #0284c7;
+      }
+      .sa-btn {
+        width: 100%;
+        min-height: 44px;
+        padding: 0.625rem 1.25rem;
+        border: none;
+        border-radius: 0.5rem;
+        background: #0f172a;
+        color: #ffffff;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+      }
+      .sa-btn:hover { background: #1e293b; }
+      .sa-empty {
+        margin-top: 1.5rem;
+        border: 1px dashed #e2e8f0;
+        border-radius: 0.5rem;
+        background: rgba(248, 250, 252, 0.7);
+        padding: 2.5rem 1.5rem;
+        text-align: center;
+      }
+      .sa-empty-title { margin: 0; font-size: 0.875rem; font-weight: 500; color: #334155; }
+      .sa-empty-sub { margin: 0.375rem 0 0; font-size: 0.75rem; color: #64748b; }
+      .sa-alert {
+        margin-top: 1.5rem;
+        border: 1px solid #fecaca;
+        background: #fef2f2;
+        color: #991b1b;
+        border-radius: 0.5rem;
+        padding: 1rem 1.25rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+      .sa-alert-title { margin: 0; font-size: 0.875rem; font-weight: 600; }
+      .sa-alert-sub { margin: 0.25rem 0 0; font-size: 0.75rem; color: #b91c1c; }
+      .sa-result-grid {
+        margin-top: 1.5rem;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+      }
+      .sa-stat {
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        border-radius: 0.5rem;
+        padding: 1.25rem;
+      }
+      .sa-stat-label { display: block; font-size: 0.75rem; font-weight: 500; color: #64748b; }
+      .sa-total-val {
+        margin-top: 0.5rem;
+        font-size: 1.875rem;
+        font-weight: 700;
+        color: #0f172a;
+        font-variant-numeric: tabular-nums;
+      }
+      .sa-total-unit { font-size: 0.875rem; font-weight: 500; color: #475569; margin-left: 0.25rem; }
+      .sa-breakdown { margin: 0.5rem 0 0; font-size: 0.75rem; color: #64748b; font-variant-numeric: tabular-nums; }
+      .sa-verdict-box { border-radius: 0.5rem; border: 1px solid #e2e8f0; padding: 1.25rem; }
+      .sa-verdict-pass { background: rgba(236, 253, 245, 0.7); border-color: #a7f3d0; color: #022c22; }
+      .sa-verdict-retest { background: rgba(255, 251, 235, 0.7); border-color: #fde68a; color: #451a03; }
+      .sa-verdict-fail { background: rgba(254, 242, 242, 0.7); border-color: #fecaca; color: #450a0a; }
+      .sa-verdict-row { margin-top: 0.5rem; display: flex; align-items: center; gap: 0.5rem; font-size: 1.5rem; font-weight: 700; }
+      .sa-shortfall { margin: 0.5rem 0 0; font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+      .sa-bar-wrap { margin-top: 1.5rem; }
+      .sa-bar-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.75rem;
+        color: #475569;
+        margin-bottom: 0.5rem;
+        font-variant-numeric: tabular-nums;
+      }
+      .sa-rules { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e2e8f0; }
+      .sa-rules-title { margin: 0 0 0.75rem; font-size: 0.75rem; font-weight: 600; color: #64748b; }
+      .sa-dl {
+        margin: 0;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem 1.5rem;
+        font-size: 0.75rem;
+      }
+      .sa-dl-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.25rem 0;
+        border-bottom: 1px solid #f1f5f9;
+      }
+      .sa-dl-row dt { color: #64748b; }
+      .sa-dl-row dd { margin: 0; font-weight: 500; color: #1e293b; }
+      .sa-hidden { display: none !important; }
+      @media (max-width: 1023px) {
+        .sa-col-left, .sa-col-right { grid-column: span 12 / span 12; }
+      }
+      @media (max-width: 639px) {
+        .sa-header-inner { padding: 1rem; }
+        .sa-title { font-size: 1.125rem; }
+        .sa-main { padding: 2rem 1rem; }
+        .sa-card { padding: 1.5rem; }
+        .sa-result-grid, .sa-dl { grid-template-columns: 1fr; }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <div id="root">
+      <div class="sa-page">
+        <header class="sa-header">
+          <div class="sa-header-inner">
+            <h1 class="sa-title">합격 점수 계산기 (A형)</h1>
+            <span class="sa-creator">제작자: 위원빈</span>
+          </div>
+        </header>
+
+        <main class="sa-main">
+          <div class="sa-grid">
+            <section aria-label="점수 입력" class="sa-card sa-col-left">
+              <h2 class="sa-h2">점수 입력</h2>
+              <p class="sa-desc">0 이상의 숫자를 입력한 뒤 계산하기 버튼을 누르세요.</p>
+
+              <form id="standalone-form" novalidate class="sa-form">
+                <div>
+                  <label for="sa-base-score" class="sa-label">기본 점수</label>
+                  <input id="sa-base-score" type="number" inputmode="decimal" step="any" placeholder="예: 75" class="sa-input" />
+                </div>
+                <div>
+                  <label for="sa-bonus-score" class="sa-label">가산점</label>
+                  <input id="sa-bonus-score" type="number" inputmode="decimal" step="any" placeholder="예: 10" class="sa-input" />
+                </div>
+                <div>
+                  <label for="sa-passing-score" class="sa-label">합격 기준 점수</label>
+                  <input id="sa-passing-score" type="number" inputmode="decimal" step="any" placeholder="예: 80" class="sa-input" />
+                </div>
+                <button type="submit" class="sa-btn">계산하기</button>
+              </form>
+            </section>
+
+            <section aria-label="계산 결과" class="sa-card sa-col-right">
+              <h2 class="sa-h2">계산 결과</h2>
+
+              <div id="sa-error" role="alert" class="sa-alert sa-hidden">
+                <div>
+                  <p class="sa-alert-title">값을 확인해 주세요</p>
+                  <p class="sa-alert-sub">빈칸이 있거나 음수가 입력된 항목이 있습니다. 0 이상의 값을 입력해 주세요.</p>
+                </div>
+              </div>
+
+              <div id="sa-empty" class="sa-empty">
+                <p class="sa-empty-title">아직 계산된 결과가 없습니다.</p>
+                <p class="sa-empty-sub">왼쪽 입력칸에 점수를 입력하고 &lsquo;계산하기&rsquo; 버튼을 눌러 주세요.</p>
+              </div>
+
+              <div id="sa-result" class="sa-hidden">
+                <div class="sa-result-grid">
+                  <div class="sa-stat">
+                    <span class="sa-stat-label">총점</span>
+                    <div class="sa-total-val">
+                      <span id="sa-total-score">0</span><span class="sa-total-unit">점</span>
+                    </div>
+                    <p id="sa-breakdown" class="sa-breakdown"></p>
+                  </div>
+
+                  <div id="sa-verdict-box" class="sa-verdict-box">
+                    <span class="sa-stat-label">판정</span>
+                    <div class="sa-verdict-row">
+                      <span id="sa-verdict-text"></span>
+                    </div>
+                    <p id="sa-shortfall" class="sa-shortfall sa-hidden"></p>
+                  </div>
+                </div>
+
+                <div class="sa-bar-wrap">
+                  <div class="sa-bar-labels">
+                    <span id="sa-bar-total"></span>
+                    <span id="sa-bar-passing"></span>
+                  </div>
+                  <svg role="progressbar" aria-label="합격 기준 대비 점수 달성률" viewBox="0 0 100 3" preserveAspectRatio="none" width="100%" height="10" style="border-radius: 9999px; background: #f1f5f9; border: 1px solid #e2e8f0; display: block;">
+                    <rect id="sa-bar-fill" x="0" y="0" width="0" height="3" fill="#059669" />
+                  </svg>
+                </div>
+              </div>
+
+              <div class="sa-rules">
+                <h3 class="sa-rules-title">계산 및 판정 규칙</h3>
+                <dl class="sa-dl">
+                  <div class="sa-dl-row"><dt>총점 산출</dt><dd>기본 점수 + 가산점</dd></div>
+                  <div class="sa-dl-row"><dt>합격 기준</dt><dd>총점 ≥ 합격 기준 점수</dd></div>
+                  <div class="sa-dl-row"><dt>보충 시험</dt><dd>기본 점수 - 10 ≤ 총점 &lt; 기본 점수</dd></div>
+                  <div class="sa-dl-row"><dt>부족분 안내</dt><dd>미합격 시 부족 점수 표시</dd></div>
+                </dl>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var form = document.getElementById('standalone-form');
+        if (!form) return;
+
+        var roundScore = function (v) { return Math.round(v * 10000) / 10000; };
+        var formatScore = function (v) { return Number.isInteger(v) ? String(v) : String(roundScore(v)); };
+
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+
+          var baseEl = document.getElementById('sa-base-score');
+          var bonusEl = document.getElementById('sa-bonus-score');
+          var passingEl = document.getElementById('sa-passing-score');
+          var errEl = document.getElementById('sa-error');
+          var emptyEl = document.getElementById('sa-empty');
+          var resEl = document.getElementById('sa-result');
+
+          var rawBase = baseEl.value.trim();
+          var rawBonus = bonusEl.value.trim();
+          var rawPassing = passingEl.value.trim();
+
+          if (rawBase === '' || rawBonus === '' || rawPassing === '') {
+            errEl.classList.remove('sa-hidden');
+            emptyEl.classList.add('sa-hidden');
+            resEl.classList.add('sa-hidden');
+            return;
+          }
+
+          var baseScore = Number(rawBase);
+          var bonusScore = Number(rawBonus);
+          var passingScore = Number(rawPassing);
+
+          if (!isFinite(baseScore) || !isFinite(bonusScore) || !isFinite(passingScore) || baseScore < 0 || bonusScore < 0 || passingScore < 0) {
+            errEl.classList.remove('sa-hidden');
+            emptyEl.classList.add('sa-hidden');
+            resEl.classList.add('sa-hidden');
+            return;
+          }
+
+          var totalScore = roundScore(baseScore + bonusScore);
+          var verdict = '불합격';
+          if (totalScore >= passingScore) {
+            verdict = '합격';
+          } else if (totalScore >= roundScore(baseScore - 10) && totalScore < baseScore) {
+            verdict = '보충 시험';
+          }
+
+          errEl.classList.add('sa-hidden');
+          emptyEl.classList.add('sa-hidden');
+          resEl.classList.remove('sa-hidden');
+
+          document.getElementById('sa-total-score').textContent = formatScore(totalScore);
+          document.getElementById('sa-breakdown').textContent = '기본 ' + formatScore(baseScore) + '점 + 가산점 ' + formatScore(bonusScore) + '점';
+          document.getElementById('sa-verdict-text').textContent = verdict;
+
+          var verdictBox = document.getElementById('sa-verdict-box');
+          verdictBox.className = 'sa-verdict-box ' + (verdict === '합격' ? 'sa-verdict-pass' : verdict === '보충 시험' ? 'sa-verdict-retest' : 'sa-verdict-fail');
+
+          var shortfallEl = document.getElementById('sa-shortfall');
+          if (verdict !== '합격') {
+            var shortfall = roundScore(passingScore - totalScore);
+            shortfallEl.textContent = '합격까지 ' + formatScore(shortfall) + '점 부족';
+            shortfallEl.classList.remove('sa-hidden');
+          } else {
+            shortfallEl.textContent = '';
+            shortfallEl.classList.add('sa-hidden');
+          }
+
+          document.getElementById('sa-bar-total').textContent = '총점 ' + formatScore(totalScore) + '점';
+          document.getElementById('sa-bar-passing').textContent = '합격 기준 ' + formatScore(passingScore) + '점';
+
+          var pct = passingScore > 0 ? Math.min(100, Math.max(0, (totalScore / passingScore) * 100)) : 100;
+          var fillEl = document.getElementById('sa-bar-fill');
+          fillEl.setAttribute('width', String(pct));
+          fillEl.setAttribute('fill', verdict === '합격' ? '#059669' : verdict === '보충 시험' ? '#d97706' : '#dc2626');
+        });
+      })();
+    </script>
+    <script type="module" src="./src/main.tsx"></script>
   </body>
 </html>
-
